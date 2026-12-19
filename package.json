@@ -1,0 +1,17 @@
+{
+  "name": "passion-project",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Process blog for my UX passion project",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^5.18.2"
+  }
+}

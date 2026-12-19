@@ -1,0 +1,332 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { getPosts, pad2 } from '../../lib/posts';
+import { TYPES, TYPE_KEYS, PHASES, PHASE_KEYS, STATUSES, STATUS_KEYS } from '../../data/site';
+
+const posts = await getPosts();
+
+const groups = [
+  {
+    key: 'type',
+    label: 'Type',
+    options: TYPE_KEYS.map((k) => ({
+      value: k,
+      label: TYPES[k].label,
+      color: TYPES[k].color,
+      count: posts.filter((p) => p.data.type === k).length,
+    })),
+  },
+  {
+    key: 'phase',
+    label: 'Phase',
+    options: PHASE_KEYS.map((k) => ({
+      value: k,
+      label: PHASES[k],
+      color: '',
+      count: posts.filter((p) => p.data.phases.includes(k)).length,
+    })),
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    options: STATUS_KEYS.map((k) => ({
+      value: k,
+      label: STATUSES[k],
+      color: '',
+      count: posts.filter((p) => p.data.status === k).length,
+    })),
+  },
+];
+---
+
+<Base title="Process log" description="Every entry of the process blog, filterable by type, design phase and status.">
+  <section class="wrap log">
+    <header class="log__head">
+      <p class="mono eyebrow">Archive / {pad2(posts.length)} entries</p>
+      <h1 class="display">Process log</h1>
+      <p class="lead">Everything I planned, researched, decided and learned. Filter by label, or search for a word.</p>
+    </header>
+
+    <div class="controls" data-controls>
+      <div class="search">
+        <label class="mono" for="q">Search</label>
+        <div class="search__box">
+          <input id="q" type="search" placeholder="e.g. interview, persona, deadline…" autocomplete="off" data-search-main />
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+      </div>
+
+      {
+        groups.map((g) => (
+          <fieldset class="group" data-group={g.key}>
+            <legend class="mono">{g.label}</legend>
+            <div class="chips">
+              <button type="button" class="chip fbtn" data-value="all" aria-pressed="true">
+                All
+              </button>
+              {g.options.map((o) => (
+                <button
+                  type="button"
+                  class:list={['chip fbtn', g.key === 'type' && 'chip--type']}
+                  data-value={o.value}
+                  aria-pressed="false"
+                  disabled={o.count === 0}
+                  style={o.color ? `--c:${o.color}` : undefined}
+                >
+                  {g.key === 'type' && <span class="chip__sq" aria-hidden="true" />}
+                  {o.label}
+                  <span class="fbtn__n">{o.count}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+
+      <div class="controls__foot">
+        <p class="mono" aria-live="polite"><span data-count>{posts.length}</span> of {posts.length} entries shown</p>
+        <div class="controls__right">
+          <button type="button" class="mono tbtn" data-sort aria-label="Change sort order">Sort: oldest first ↓</button>
+          <button type="button" class="mono tbtn" data-reset hidden>Reset filters ✕</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="entries" data-list>
+      {posts.map((p) => <EntryRow post={p} />)}
+    </ul>
+    <div class="empty" data-empty hidden>
+      <p class="mono">No signal</p>
+      <p>No entries match these filters.</p>
+      <button type="button" class="btn" data-reset-2>Reset filters</button>
+    </div>
+  </section>
+</Base>
+
+<script>
+  type State = { type: string; phase: string; status: string; q: string; sort: 'asc' | 'desc' };
+  const params = new URLSearchParams(location.search);
+  const state: State = {
+    type: params.get('type') || 'all',
+    phase: params.get('phase') || 'all',
+    status: params.get('status') || 'all',
+    q: params.get('q') || '',
+    sort: params.get('sort') === 'desc' ? 'desc' : 'asc',
+  };
+
+  const list = document.querySelector('[data-list]') as HTMLElement;
+  const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-entry]'));
+  const input = document.querySelector('[data-search-main]') as HTMLInputElement;
+  const count = document.querySelector('[data-count]')!;
+  const empty = document.querySelector('[data-empty]') as HTMLElement;
+  const reset = document.querySelector('[data-reset]') as HTMLElement;
+  const sortBtn = document.querySelector('[data-sort]') as HTMLElement;
+  const header = document.querySelector('[data-search-header]') as HTMLInputElement | null;
+
+  input.value = state.q;
+  if (header) header.value = state.q;
+
+  function apply() {
+    const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const r of rows) {
+      const d = r.dataset;
+      const ok =
+        (state.type === 'all' || d.type === state.type) &&
+        (state.phase === 'all' || (d.phases || '').split(' ').includes(state.phase)) &&
+        (state.status === 'all' || d.status === state.status) &&
+        terms.every((t) => (d.search || '').includes(t));
+      r.hidden = !ok;
+      if (ok) shown++;
+    }
+    const ordered = [...rows].sort((a, b) => (+a.dataset.n! - +b.dataset.n!) * (state.sort === 'asc' ? 1 : -1));
+    ordered.forEach((r) => list.appendChild(r));
+    sortBtn.textContent = state.sort === 'asc' ? 'Sort: oldest first ↓' : 'Sort: newest first ↑';
+
+    count.textContent = String(shown);
+    empty.hidden = shown > 0;
+    const filtered = state.type !== 'all' || state.phase !== 'all' || state.status !== 'all' || !!state.q;
+    reset.hidden = !filtered;
+
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+      const val = state[g.dataset.group as 'type' | 'phase' | 'status'];
+      g.querySelectorAll<HTMLButtonElement>('[data-value]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.value === val)),
+      );
+    });
+
+    const p = new URLSearchParams();
+    (['type', 'phase', 'status'] as const).forEach((k) => state[k] !== 'all' && p.set(k, state[k]));
+    if (state.q) p.set('q', state.q);
+    if (state.sort === 'desc') p.set('sort', 'desc');
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-value]');
+      if (!b) return;
+      const key = g.dataset.group as 'type' | 'phase' | 'status';
+      state[key] = state[key] === b.dataset.value ? 'all' : b.dataset.value!;
+      apply();
+    });
+  });
+  input.addEventListener('input', () => {
+    state.q = input.value.trim();
+    apply();
+  });
+  sortBtn.addEventListener('click', () => {
+    state.sort = state.sort === 'asc' ? 'desc' : 'asc';
+    apply();
+  });
+  const clear = () => {
+    Object.assign(state, { type: 'all', phase: 'all', status: 'all', q: '' });
+    input.value = '';
+    apply();
+  };
+  reset.addEventListener('click', clear);
+  document.querySelector('[data-reset-2]')!.addEventListener('click', clear);
+
+  apply();
+</script>
+
+<style>
+  .log {
+    padding-top: clamp(3rem, 7vw, 6rem);
+  }
+  .log__head .lead {
+    margin-top: 1.4rem;
+  }
+  .controls {
+    margin-top: 3rem;
+    border: 1px solid var(--line-2);
+    background: var(--bg-raise);
+  }
+  .search {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .search__box {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 2.8rem;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.15rem;
+  }
+  .search input::placeholder {
+    color: var(--text-3);
+  }
+  .search:focus-within {
+    background: var(--panel);
+  }
+  .group {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .group legend {
+    float: left;
+    padding: 0.35rem 0 0;
+  }
+  .fbtn {
+    cursor: pointer;
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+  .fbtn__n {
+    color: var(--text-3);
+    font-size: 0.62rem;
+  }
+  .fbtn[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .fbtn[aria-pressed='true'] .fbtn__n {
+    color: var(--bg);
+    opacity: 0.6;
+  }
+  .fbtn.chip--type[aria-pressed='true'] {
+    background: var(--c);
+    border-color: var(--c);
+  }
+  .fbtn.chip--type[aria-pressed='true'] .chip__sq {
+    background: var(--bg);
+  }
+  .fbtn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .controls__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.7rem 1.1rem;
+  }
+  .controls__foot p {
+    margin: 0;
+  }
+  .controls__right {
+    display: flex;
+    gap: 1.2rem;
+  }
+  .tbtn {
+    background: none;
+    border: 0;
+    padding: 0.3rem 0;
+    cursor: pointer;
+    color: var(--text-2);
+  }
+  .tbtn:hover {
+    color: var(--text);
+  }
+  [data-reset] {
+    color: var(--signal);
+  }
+  .entries {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .empty {
+    padding: 4rem 0;
+    text-align: center;
+  }
+  .empty .mono {
+    color: var(--signal);
+  }
+  .empty p:not(.mono) {
+    font-size: 1.4rem;
+    margin: 0.5rem 0 1.5rem;
+  }
+  @media (max-width: 640px) {
+    .search,
+    .group {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+  }
+</style>

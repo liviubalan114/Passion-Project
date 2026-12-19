@@ -1,0 +1,37 @@
+---
+import { TYPES, PHASES, STATUSES, type TypeKey, type PhaseKey, type StatusKey } from '../data/site';
+import { url } from '../lib/posts';
+
+interface Props {
+  kind: 'type' | 'phase' | 'status' | 'outcome';
+  value: string;
+  /** Make the chip a link to the filtered log / outcomes page. */
+  link?: boolean;
+}
+const { kind, value, link = false } = Astro.props;
+
+let label = value;
+let href = '';
+let style = '';
+if (kind === 'type') {
+  const t = TYPES[value as TypeKey];
+  label = t.label;
+  style = `--c:${t.color}`;
+  href = url(`posts/?type=${value}`);
+} else if (kind === 'phase') {
+  label = PHASES[value as PhaseKey];
+  href = url(`posts/?phase=${value}`);
+} else if (kind === 'status') {
+  label = STATUSES[value as StatusKey];
+  href = url(`posts/?status=${value}`);
+} else {
+  href = url(`outcomes/#${value}`);
+}
+const Tag = link ? 'a' : 'span';
+---
+
+<Tag class:list={['chip', `chip--${kind}`, kind === 'status' && `chip--${value}`]} href={link ? href : undefined} style={style}>
+  {kind === 'type' && <span class="chip__sq" aria-hidden="true" />}
+  {kind === 'status' && <span class="dot" aria-hidden="true" />}
+  {label}
+</Tag>

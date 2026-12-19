@@ -1,0 +1,214 @@
+---
+interface Props {
+  love?: string;
+  good?: string;
+  needs?: string;
+  paid?: string;
+  statement?: string;
+}
+const { love = '', good = '', needs = '', paid = '', statement = '' } = Astro.props;
+
+const parts = [
+  { key: 'love', n: '01', title: 'What I love', text: love },
+  { key: 'good', n: '02', title: 'What I’m good at', text: good },
+  { key: 'needs', n: '03', title: 'What the world needs', text: needs },
+  { key: 'paid', n: '04', title: 'What I can be paid for', text: paid },
+];
+---
+
+<div class="ik" data-ik>
+  <figure class="ik__diagram" aria-hidden="true">
+    <svg viewBox="0 0 400 400" role="presentation">
+      <defs>
+        <radialGradient id="ikglow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff3b3b" stop-opacity=".35"></stop>
+          <stop offset="100%" stop-color="#ff3b3b" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+
+      <!-- outer scanning ring -->
+      <g class="ik__ring">
+        <circle cx="200" cy="200" r="192" fill="none" stroke="#323840" stroke-dasharray="2 6"></circle>
+        <path d="M200 8 A192 192 0 0 1 392 200" fill="none" stroke="#bfe3ec" stroke-opacity=".5" stroke-width="1"></path>
+      </g>
+
+      <!-- crosshair -->
+      <line x1="200" y1="20" x2="200" y2="380" stroke="#22262c"></line>
+      <line x1="20" y1="200" x2="380" y2="200" stroke="#22262c"></line>
+
+      <circle class="ik__c" data-c="love" cx="200" cy="138" r="100"></circle>
+      <circle class="ik__c" data-c="good" cx="138" cy="200" r="100"></circle>
+      <circle class="ik__c" data-c="needs" cx="262" cy="200" r="100"></circle>
+      <circle class="ik__c" data-c="paid" cx="200" cy="262" r="100"></circle>
+
+      <g class="ik__labels">
+        <text x="200" y="74" data-l="love">LOVE</text>
+        <text x="72" y="203" data-l="good">GOOD AT</text>
+        <text x="328" y="203" data-l="needs">WORLD NEEDS</text>
+        <text x="200" y="334" data-l="paid">PAID FOR</text>
+        <text x="150" y="152" class="ik__sub">passion</text>
+        <text x="250" y="152" class="ik__sub">mission</text>
+        <text x="150" y="254" class="ik__sub">profession</text>
+        <text x="250" y="254" class="ik__sub">vocation</text>
+      </g>
+
+      <circle cx="200" cy="200" r="34" fill="url(#ikglow)"></circle>
+      <circle class="ik__core" cx="200" cy="200" r="4.5" fill="#ff3b3b"></circle>
+      <text x="200" y="222" class="ik__center">IKIGAI</text>
+    </svg>
+  </figure>
+
+  <div class="ik__side">
+    <ol class="ik__cards">
+      {
+        parts.map((p) => (
+          <li class="ik__card" data-k={p.key} tabindex="0">
+            <span class="mono">
+              {p.n} / {p.title}
+            </span>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      statement && (
+        <div class="ik__statement">
+          <span class="mono">Center / my ikigai</span>
+          <p>{statement}</p>
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ik]').forEach((root) => {
+    const set = (k: string | null) => {
+      root.querySelectorAll<SVGElement>('[data-c]').forEach((c) => c.classList.toggle('on', c.dataset.c === k));
+      root.querySelectorAll<SVGElement>('[data-l]').forEach((c) => c.classList.toggle('on', c.dataset.l === k));
+      root.querySelectorAll<HTMLElement>('[data-k]').forEach((c) => c.classList.toggle('on', c.dataset.k === k));
+    };
+    root.querySelectorAll<HTMLElement>('[data-k]').forEach((card) => {
+      card.addEventListener('mouseenter', () => set(card.dataset.k!));
+      card.addEventListener('focus', () => set(card.dataset.k!));
+      card.addEventListener('mouseleave', () => set(null));
+      card.addEventListener('blur', () => set(null));
+    });
+  });
+</script>
+
+<style>
+  .ik {
+    display: grid;
+    grid-template-columns: minmax(280px, 460px) 1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .ik__diagram {
+    margin: 0;
+  }
+  .ik__c {
+    fill: rgba(191, 227, 236, 0.025);
+    stroke: #4a5059;
+    stroke-width: 1;
+    transition: stroke 0.3s, fill 0.3s;
+  }
+  .ik__c.on {
+    stroke: #ebe8e3;
+    fill: rgba(191, 227, 236, 0.08);
+  }
+  .ik__labels text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    fill: #a9adb5;
+    text-anchor: middle;
+    transition: fill 0.3s;
+  }
+  .ik__labels text.on {
+    fill: #ff3b3b;
+  }
+  .ik__labels .ik__sub {
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    fill: #80858e;
+    font-style: italic;
+    font-family: var(--font-sans);
+  }
+  .ik__center {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    fill: #ebe8e3;
+    text-anchor: middle;
+  }
+  .ik__ring {
+    transform-origin: 200px 200px;
+    animation: spin 18s linear infinite;
+  }
+  .ik__core {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .ik__cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .ik__card {
+    padding: 1.3rem 1.3rem 1.5rem;
+    background: var(--bg);
+    transition: background 0.25s;
+    outline-offset: -2px;
+  }
+  .ik__card.on {
+    background: var(--bg-raise);
+  }
+  .ik__card.on .mono {
+    color: var(--signal);
+  }
+  .ik__card p {
+    margin: 0.7rem 0 0;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .ik__statement {
+    margin-top: 1.6rem;
+    padding-left: 1.2rem;
+    border-left: 1px solid var(--signal);
+  }
+  .ik__statement p {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    font-weight: 360;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+  @media (max-width: 900px) {
+    .ik {
+      grid-template-columns: 1fr;
+    }
+    .ik__diagram {
+      max-width: 420px;
+      margin-inline: auto;
+      width: 100%;
+    }
+  }
+  @media (max-width: 520px) {
+    .ik__cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

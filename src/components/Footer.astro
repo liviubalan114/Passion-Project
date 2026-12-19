@@ -1,0 +1,60 @@
+---
+import { SITE } from '../data/site';
+import { url } from '../lib/posts';
+---
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div>
+      <p class="foot__big">End of transmission<span class="cursor" aria-hidden="true"></span></p>
+      <p class="mono">Process log of {SITE.name} — UX passion project {SITE.year}</p>
+    </div>
+    <ul class="foot__nav mono">
+      <li><a href={url()}>Home</a></li>
+      <li><a href={url('posts/')}>All entries</a></li>
+      <li><a href={url('outcomes/')}>Learning outcomes</a></li>
+      <li><a href="#main">Back to top ↑</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: 6rem;
+    border-top: 1px solid var(--line);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-block: 3.5rem 3rem;
+  }
+  .foot__big {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 360;
+    letter-spacing: -0.035em;
+  }
+  .foot p.mono {
+    margin: 0;
+  }
+  .foot__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .foot__nav a {
+    text-decoration: none;
+    color: var(--text-2);
+  }
+  .foot__nav a:hover {
+    color: var(--text);
+  }
+</style>

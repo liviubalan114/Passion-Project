@@ -1,0 +1,375 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryRow from '../components/EntryRow.astro';
+import { getPosts, postUrl, pad2 } from '../lib/posts';
+import { OUTCOMES } from '../data/site';
+
+const posts = await getPosts();
+const coverage = OUTCOMES.map((o) => ({
+  ...o,
+  posts: posts.filter((p) => p.data.outcomes.includes(o.code)),
+}));
+---
+
+<Base
+  title="Learning outcomes"
+  description="All seven learning outcomes (OLR) of the passion project, with every blog entry that provides evidence for each."
+>
+  <section class="wrap olr">
+    <header class="olr__head">
+      <p class="mono eyebrow">Evidence / {OUTCOMES.length} learning outcomes</p>
+      <h1 class="display">Learning outcomes</h1>
+      <p class="lead">
+        Pick an outcome to see every entry that shows evidence for it. The matrix below shows the full coverage at a glance.
+      </p>
+    </header>
+
+    <div class="olr__pick" role="group" aria-label="Filter by learning outcome">
+      <button type="button" class="chip fbtn" data-olr="all" aria-pressed="true">All outcomes</button>
+      {
+        coverage.map((o) => (
+          <button type="button" class="chip fbtn" data-olr={o.code} aria-pressed="false">
+            {o.code}
+            <span class="fbtn__n">{o.posts.length}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <ol class="cards">
+      {
+        coverage.map((o, i) => (
+          <li class="card" id={o.code} data-card={o.code}>
+            <button type="button" class="card__btn" data-olr={o.code}>
+              <span class="card__top mono">
+                <span class="card__code">{o.code}</span>
+                <span>{pad2(i + 1)}</span>
+              </span>
+              <span class="card__short">{o.short}</span>
+              <span class="card__text">{o.text}</span>
+              <span class="card__bar" aria-hidden="true">
+                {posts.map((p) => (
+                  <span class:list={['seg', o.posts.includes(p) && 'seg--on']} />
+                ))}
+              </span>
+              <span class="card__n mono">
+                {o.posts.length === 0 ? 'No evidence yet' : `${o.posts.length} ${o.posts.length === 1 ? 'entry' : 'entries'}`}
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="result">
+      <div class="result__head">
+        <p class="mono" aria-live="polite" data-result-label>All entries with at least one outcome</p>
+      </div>
+      <ul class="entries" data-olr-list>
+        {posts.filter((p) => p.data.outcomes.length).map((p) => <EntryRow post={p} />)}
+      </ul>
+      <p class="empty mono" data-olr-empty hidden>No entries yet for this outcome — evidence still to come.</p>
+    </div>
+
+    <section class="matrix-sec" aria-labelledby="mx">
+      <p class="mono eyebrow" id="mx">Coverage matrix / entries × outcomes</p>
+      <div class="matrix-wrap">
+        <table class="matrix" data-matrix>
+          <thead>
+            <tr>
+              <th scope="col" class="mono">Entry</th>
+              {
+                OUTCOMES.map((o) => (
+                  <th scope="col" data-col={o.code}>
+                    <button type="button" class="mono" data-olr={o.code} title={o.text}>
+                      {o.code}
+                    </button>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              posts.map((p) => (
+                <tr>
+                  <th scope="row">
+                    <a href={postUrl(p)}>
+                      <span class="mono">{pad2(p.data.entry)}</span> {p.data.title}
+                    </a>
+                  </th>
+                  {OUTCOMES.map((o) => (
+                    <td data-col={o.code}>
+                      {p.data.outcomes.includes(o.code) ? (
+                        <span class="hit" role="img" aria-label="covered" />
+                      ) : (
+                        <span class="miss" aria-hidden="true" />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" class="mono">Total</th>
+              {coverage.map((o) => <td data-col={o.code} class="mono">{o.posts.length}</td>)}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </section>
+</Base>
+
+<script>
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-olr-list] [data-entry]'));
+  const label = document.querySelector('[data-result-label]')!;
+  const empty = document.querySelector('[data-olr-empty]') as HTMLElement;
+  const shorts: Record<string, string> = {};
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => {
+    shorts[c.dataset.card!] = c.querySelector('.card__short')!.textContent || '';
+  });
+
+  function select(code: string, scroll = false) {
+    let shown = 0;
+    rows.forEach((r) => {
+      const ok = code === 'all' || (r.dataset.outcomes || '').split(' ').includes(code);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+    label.textContent =
+      code === 'all' ? 'All entries with at least one outcome' : `${shown} ${shown === 1 ? 'entry' : 'entries'} for ${code} — ${shorts[code]}`;
+    document.querySelectorAll<HTMLElement>('.olr__pick [data-olr]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.olr === code)),
+    );
+    document.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.classList.toggle('on', c.dataset.card === code));
+    document.querySelectorAll<HTMLElement>('[data-col]').forEach((c) => c.classList.toggle('on', c.dataset.col === code));
+    document.querySelector('[data-matrix]')!.classList.toggle('focus', code !== 'all');
+    history.replaceState(null, '', code === 'all' ? location.pathname : `#${code}`);
+    if (scroll) document.querySelector('.result')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-olr]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const code = b.dataset.olr!;
+      const current = location.hash.slice(1);
+      select(code === current && code !== 'all' ? 'all' : code, b.classList.contains('card__btn'));
+    }),
+  );
+
+  const initial = decodeURIComponent(location.hash.slice(1));
+  select(document.querySelector(`[data-card="${initial}"]`) ? initial : 'all');
+</script>
+
+<style>
+  .olr {
+    padding-top: clamp(3rem, 7vw, 6rem);
+  }
+  .olr__head .lead {
+    margin-top: 1.4rem;
+  }
+  .olr__pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 3rem 0 1.2rem;
+  }
+  .fbtn {
+    cursor: pointer;
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+  .fbtn__n {
+    color: var(--text-3);
+    font-size: 0.62rem;
+  }
+  .fbtn[aria-pressed='true'] {
+    background: var(--ice);
+    border-color: var(--ice);
+    color: var(--bg);
+  }
+  .fbtn[aria-pressed='true'] .fbtn__n {
+    color: var(--bg);
+    opacity: 0.6;
+  }
+
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    padding: 1px;
+    
+  }
+  .card {
+    background: var(--bg);
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+    outline: 1px solid var(--line);
+  }
+  .card__btn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    height: 100%;
+    padding: 1.3rem 1.3rem 1.2rem;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .card__btn:hover {
+    background: var(--bg-raise);
+  }
+  .card.on .card__btn {
+    background: var(--panel);
+    box-shadow: inset 0 2px 0 var(--ice);
+  }
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+  }
+  .card__code {
+    color: var(--ice);
+  }
+  .card__short {
+    font-size: 1.3rem;
+    font-weight: 420;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .card__text {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .card__bar {
+    display: flex;
+    gap: 3px;
+    margin-top: 0.4rem;
+  }
+  .seg {
+    flex: 1;
+    height: 4px;
+    background: var(--line-2);
+  }
+  .seg--on {
+    background: var(--ice);
+  }
+
+  .result {
+    margin-top: 4rem;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .result__head {
+    padding-bottom: 1rem;
+  }
+  .result__head p {
+    margin: 0;
+    color: var(--text-2);
+  }
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .empty {
+    padding: 2.5rem 0;
+    color: var(--signal);
+  }
+
+  .matrix-sec {
+    margin-top: 6rem;
+  }
+  .matrix-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+  }
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+  }
+  .matrix th,
+  .matrix td {
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .matrix thead th {
+    background: var(--bg-raise);
+  }
+  .matrix thead button {
+    background: none;
+    border: 0;
+    padding: 0.2rem;
+    cursor: pointer;
+    font-size: 0.62rem;
+    color: var(--text-2);
+  }
+  .matrix thead button:hover {
+    color: var(--ice);
+  }
+  .matrix tbody th {
+    text-align: left;
+    font-weight: 400;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .matrix tbody th a {
+    text-decoration: none;
+  }
+  .matrix tbody th a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+  }
+  .matrix tbody th .mono {
+    margin-right: 0.6rem;
+  }
+  .matrix tfoot th,
+  .matrix tfoot td {
+    border-bottom: 0;
+    background: var(--bg-raise);
+    text-align: center;
+  }
+  .matrix tfoot th {
+    text-align: left;
+  }
+  .hit,
+  .miss {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+  }
+  .hit {
+    background: var(--ice);
+    box-shadow: 0 0 12px rgba(191, 227, 236, 0.35);
+  }
+  .miss {
+    width: 4px;
+    height: 4px;
+    background: var(--line-2);
+  }
+  .matrix.focus td[data-col]:not(.on) {
+    opacity: 0.25;
+  }
+  .matrix td.on,
+  .matrix th.on {
+    background: rgba(191, 227, 236, 0.06);
+  }
+  .matrix th.on button {
+    color: var(--ice);
+  }
+</style>

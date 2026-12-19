@@ -1,0 +1,403 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Chip from '../../components/Chip.astro';
+import { getPosts, postUrl, url, fmtDate, pad2, readingMinutes, type Post } from '../../lib/posts';
+import { OUTCOMES } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, prev: posts[i - 1], next: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  prev?: Post;
+  next?: Post;
+}
+const { post, prev, next } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth <= 3);
+const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
+---
+
+<Base title={d.title} description={d.summary}>
+  <article class="post">
+    <header class="wrap post__head">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href={url('posts/')}>Log</a>
+        <span aria-hidden="true">/</span>
+        <span>Entry {pad2(d.entry)}</span>
+        {d.draft && <span class="draft">Draft — hidden on the live site</span>}
+      </nav>
+
+      <h1 class="display post__title">{d.title}</h1>
+      <p class="lead post__lead">{d.summary}</p>
+
+      <dl class="meta">
+        <div>
+          <dt class="mono">Type</dt>
+          <dd><Chip kind="type" value={d.type} link /></dd>
+        </div>
+        {
+          d.phases.length > 0 && (
+            <div>
+              <dt class="mono">Phase</dt>
+              <dd class="chips">
+                {d.phases.map((p) => (
+                  <Chip kind="phase" value={p} link />
+                ))}
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt class="mono">Status</dt>
+          <dd><Chip kind="status" value={d.status} link /></dd>
+        </div>
+        <div>
+          <dt class="mono">Logged</dt>
+          <dd class="mono meta__plain"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></dd>
+        </div>
+        <div>
+          <dt class="mono">Read</dt>
+          <dd class="mono meta__plain">{readingMinutes(post.body)} min</dd>
+        </div>
+      </dl>
+    </header>
+
+    {
+      d.cover && (
+        <div class="wrap">
+          <figure class="cover frame">
+            <Image src={d.cover} alt={d.coverAlt ?? ''} width={1600} loading="eager" />
+            {d.coverAlt && <figcaption class="mono">FIG.00 — {d.coverAlt}</figcaption>}
+          </figure>
+        </div>
+      )
+    }
+
+    <div class="wrap post__grid">
+      <aside class="side">
+        {
+          toc.length > 0 && (
+            <nav class="toc" aria-label="On this page">
+              <p class="mono side__label">On this page</p>
+              <ol>
+                {toc.map((h) => (
+                  <li class={`d${h.depth}`}>
+                    <a href={`#${h.slug}`} data-toc={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+      </aside>
+
+      <div class="post__body">
+        <div class="prose" data-prose>
+          <Content />
+        </div>
+
+        {
+          outcomes.length > 0 && (
+            <section class="evidence" aria-labelledby="ev">
+              <p class="mono side__label" id="ev">
+                This entry is evidence for
+              </p>
+              <ul>
+                {outcomes.map((o) => (
+                  <li>
+                    <a href={url(`outcomes/#${o.code}`)}>
+                      <span class="chip chip--outcome">{o.code}</span>
+                      <span>{o.short}</span>
+                      <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <nav class="wrap pager" aria-label="More entries">
+      {
+        prev ? (
+          <a href={postUrl(prev)} class="pager__a">
+            <span class="mono">← Previous / entry {pad2(prev.data.entry)}</span>
+            <span class="pager__t">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a href={postUrl(next)} class="pager__a pager__a--next">
+            <span class="mono">Next / entry {pad2(next.data.entry)} →</span>
+            <span class="pager__t">{next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+
+  <dialog class="lightbox" data-lightbox aria-label="Image viewer">
+    <form method="dialog"><button class="mono lightbox__close">Close ✕</button></form>
+    <img alt="" data-lightbox-img />
+    <p class="mono" data-lightbox-cap></p>
+  </dialog>
+</Base>
+
+<script>
+  // Table of contents: highlight the section you're reading.
+  const links = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach((a) => links.set(a.dataset.toc!, a));
+  if (links.size) {
+    const heads = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const onScroll = () => {
+      const y = window.scrollY + 160;
+      let current = heads[0]?.id;
+      for (const h of heads) if (h.offsetTop <= y) current = h.id;
+      links.forEach((a, id) => a.classList.toggle('on', id === current));
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Click an image to see it full size.
+  const dlg = document.querySelector('[data-lightbox]') as HTMLDialogElement;
+  const big = document.querySelector('[data-lightbox-img]') as HTMLImageElement;
+  const cap = document.querySelector('[data-lightbox-cap]') as HTMLElement;
+  document.querySelectorAll<HTMLImageElement>('[data-prose] img').forEach((img) => {
+    img.addEventListener('click', () => {
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      cap.textContent = img.closest('figure')?.querySelector('figcaption')?.textContent || img.alt || '';
+      dlg.showModal();
+    });
+  });
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+</script>
+
+<style>
+  .post__head {
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+  }
+  .crumbs {
+    display: flex;
+    gap: 0.7rem;
+    margin-bottom: 2rem;
+  }
+  .crumbs a {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--text);
+  }
+  .draft {
+    color: var(--signal);
+    margin-left: 1rem;
+  }
+  .post__title {
+    max-width: 18ch;
+  }
+  .post__lead {
+    margin-top: 1.6rem;
+    max-width: 52ch;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 2.6rem 0 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .meta > div {
+    padding: 0.9rem 1.6rem 1rem 0;
+    margin-right: 1.6rem;
+    border-right: 1px solid var(--line);
+  }
+  .meta > div:last-child {
+    border-right: 0;
+  }
+  .meta dt {
+    font-size: 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+  .meta dd {
+    margin: 0;
+  }
+  .meta__plain {
+    color: var(--text);
+    font-size: 0.78rem;
+  }
+
+  .cover {
+    margin: 3rem 0 0;
+  }
+  .cover :global(img) {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: cover;
+    border: 1px solid var(--line);
+  }
+  .cover figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.64rem;
+  }
+
+  .post__grid {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .side {
+    position: relative;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    max-height: calc(100vh - var(--header-h) - 4rem);
+    overflow: auto;
+  }
+  .side__label {
+    margin: 0 0 1rem;
+    font-size: 0.62rem;
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+  }
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 1rem;
+    border-left: 1px solid transparent;
+    font-size: 0.86rem;
+    line-height: 1.35;
+    color: var(--text-3);
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .toc .d3 a {
+    padding-left: 1.8rem;
+    font-size: 0.8rem;
+  }
+  .toc a:hover {
+    color: var(--text);
+  }
+  .toc a.on {
+    color: var(--text);
+    border-left-color: var(--signal);
+  }
+
+  .evidence {
+    margin-top: 5rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--line-2);
+    max-width: 68ch;
+  }
+  .evidence ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .evidence a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .evidence a span:nth-child(2) {
+    flex: 1;
+  }
+  .evidence a:hover .arrow {
+    color: var(--signal);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin-top: 6rem;
+  }
+  .pager__a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--line-2);
+    text-decoration: none;
+  }
+  .pager__a--next {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .pager__t {
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    letter-spacing: -0.02em;
+  }
+  .pager__a:hover .pager__t {
+    animation: glitch 0.35s steps(2) 1;
+  }
+
+  .lightbox {
+    max-width: min(94vw, 1400px);
+    max-height: 94vh;
+    padding: 0.8rem;
+    border: 1px solid var(--line-2);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox img {
+    max-height: 80vh;
+    width: auto;
+    margin: 0 auto;
+  }
+  .lightbox p {
+    margin: 0.7rem 0 0;
+  }
+  .lightbox__close {
+    display: block;
+    margin: 0 0 0.6rem auto;
+    background: none;
+    border: 0;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+
+  @media (max-width: 980px) {
+    .post__grid {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      display: none;
+    }
+  }
+</style>
