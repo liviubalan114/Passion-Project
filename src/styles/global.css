@@ -494,7 +494,7 @@ kbd {
 .prose li.task-list-item::marker {
   content: '';
 }
-.prose li.task-list-item input {
+.prose :is(li.task-list-item, .olr-tick) input {
   appearance: none;
   flex: none;
   width: 0.95rem;
@@ -507,17 +507,24 @@ kbd {
   display: grid;
   place-content: center;
 }
-.prose li.task-list-item input:checked {
+.prose :is(li.task-list-item, .olr-tick) input:checked {
   border-color: var(--ice);
   background: var(--ice);
 }
-.prose li.task-list-item input:checked::after {
+.prose :is(li.task-list-item, .olr-tick) input:checked::after {
   content: '';
   width: 0.5rem;
   height: 0.28rem;
   border-left: 2px solid var(--bg);
   border-bottom: 2px solid var(--bg);
   transform: rotate(-45deg) translate(1px, -1px);
+}
+
+/* same checkbox, inside a table */
+.prose .olr-tick {
+  display: block;
+  position: relative;
+  padding-left: 1.6rem;
 }
 
 /* pull quote */

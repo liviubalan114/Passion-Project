@@ -16,7 +16,7 @@ facts:
   - label: Scope
     value: "A playable vertical slice: the intro, the Doors Room fully, and one more room in greybox, tested over 3 playtest rounds."
   - label: Timeline
-    value: "4 January – 7 February 2027: four weeks of building, one week to wrap up before the first jury on 8 February"
+    value: "Five weeks, 4 January – 7 February 2027, with the first jury on 8 February"
 ---
 
 I want to create a horror escape game that shows why UX matters. Players are locked in rooms where good design has been broken on purpose, and the only way out is to notice what's wrong.

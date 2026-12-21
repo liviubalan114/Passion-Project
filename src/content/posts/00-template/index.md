@@ -44,7 +44,7 @@ Sub-headings appear indented in the "On this page" sidebar.
 Callouts make the important parts easy to spot. Start a line with `> [!TYPE]`:
 
 > [!DECISION]
-> I chose X over Y because of Z. Use this for every important process choice (OLR02-I-1).
+> I chose X over Y because of Z. This helps the briefing and the end result because [reason]. Use this for every important process choice (OLR02-I-1).
 
 > [!INSIGHT]
 > Something you discovered from research or testing.
@@ -146,6 +146,8 @@ PDF: put the file in `public/files/` and link it starting with `/files/`:
 ## What I learned
 
 The line above is a divider: three dashes `---` on their own line.
+
+**Job skills check-in:** This week I worked on [one of the six job skills on my board]. I got better at [what], and I still need to work on [what]. (OLR07-I-1)
 
 ## Next step
 

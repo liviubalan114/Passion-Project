@@ -1,8 +1,11 @@
 ---
+# To tick a box in the learning outcomes table: change  disabled>  to  checked disabled>
+# When post 02 has a real job in it, add this to the "Wrap up" row:
+#   I compare them with the [job I'm aiming for](/posts/02-target-job/).
 title: Plan of attack
 entry: 1
 date: 2026-12-19
-summary: "Four weeks of building, testing and improving a playable slice of The Design of Everyday Horrors, plus one week to wrap up before the jury."
+summary: "Five weeks to build, test and improve a playable slice of The Design of Everyday Horrors before the first jury."
 type: plan-of-attack
 phases: [define]
 status: done
@@ -22,6 +25,8 @@ The slice is the intro, the Doors Room fully playable, and one more room as a gr
 ## The board
 
 This is my plan as I first mapped it. Read it from top to bottom: the brief leads to two role goals, each goal has its own definition of done, and together they train the job skills at the bottom.
+
+The board still says 4 weeks. The plan is now five weeks, and the milestones below are the up-to-date version.
 
 <div class="board">
 <p class="board__head">Brief</p>
@@ -75,10 +80,9 @@ This is my plan as I first mapped it. Read it from top to bottom: the brief lead
 
 - **Specific.** One slice: the intro, the Doors Room and one greybox room. Three test rounds, three improvements, one accessibility audit.
 - **Measurable.** At least 3 players per round, at least 5 accessibility issues, and fun and tension scores from 1 to 5 every round.
-- **Achievable.** I know a lot of friends and gamers who want to test, so finding players won't be the problem. I'll put the greybox online early so they can play it straight in their browser. And I keep the scope small: the Doors Room first, everything else after.
-- **Achievable, tools.** I build the game in VS Code with Three.js, model the rooms in Blender, and design the UI in Figma. I already know Blender and I can code, and I use Claude as a coding assistant. I haven't used Three.js before because I'm not in the web major, but my roommate is, so I can ask her for help.
+- **Achievable.** I keep the scope small: the Doors Room first, everything else after. I know a lot of friends and gamers who want to test, and I'll put the greybox online early so they can play it straight in their browser. I build the game in VS Code with Three.js, model the rooms in Blender and design the UI in Figma, with Claude as a coding assistant. I already know Blender and I can code. Three.js is new for me because I'm not in the web major, but my roommate is, so I can ask her for help.
 - **Relevant.** To make a game with really bad, annoying UI on purpose, I first need to know a lot about good UI. That's the UX designer part. The settings also have to work for people with different needs, which is the accessibility part. Both lead to the work I want to do later: game UX/UI and interactive experiences.
-- **Time-bound.** Four weeks of building from 4 January, one week to wrap up, and the first jury on 8 February.
+- **Time-bound.** Five weeks, from 4 January to 7 February 2027, with the first jury on 8 February. My last milestone is on 3 February, so the final four days are a buffer.
 
 ## What "fun" means for a horror game
 
@@ -99,19 +103,22 @@ I've been into games and horror movies since I was young, so I can usually tell 
 
 I'm not a big planner. Detailed calendars never work for me, but a simple list of what has to be done by the end of each week does. So that's how my milestones are set up: every one starts with what I'm going to do, and says when it counts as done.
 
-| By the end of | Milestone | Done when… | OLR |
-|---|---|---|---|
-| **Week 1** · 10 Jan | **Research** every room: the UX principle it breaks, the real dark patterns behind it, and the honest version. | Each room has its own research post, starting with the Doors Room. | `OLR01-I-1` |
-| **Week 1** · 10 Jan | **Build** a greybox of the intro and the Doors Room, and **put it online**. | A friend can play from the start to the Doors Room exit in their browser, on a phone or a laptop, without me explaining anything. | `OLR03-I-2` |
-| **Week 1** · 10 Jan | **Write** one test script: the three questions from my board, plus "How tense did it feel?" | I use the same script in all 3 rounds, so the results can be compared. | `OLR02-I-1` |
-| **Week 2** · 17 Jan | **Playtest** round 1 with at least 3 friends or gamers. | Scores, stuck points and reactions from at least 3 players; improvement #1 chosen and blogged. | `OLR05-I-3` `OLR02-T-3` |
-| **Week 2** · 17 Jan | **Implement** improvement #1 and **greybox** the second room. | Version 2 is online; the blog post says what the test showed, what I changed and the result. | `OLR02-I-1` |
-| **Week 3** · 24 Jan | **Audit** the accessibility of my own prototype against WCAG. | At least 5 issues, each with severity and a screenshot, plus a report with recommended changes. | `OLR05-I-3` |
-| **Week 3** · 24 Jan | **Playtest** round 2, including my friend who is sensitive to motion. | Improvement #2 documented; reduced-motion and no-strobing options checked by them; colours checked with colour-blind simulation tools. | `OLR05-I-3` `OLR10-I-1` |
-| **Week 4** · 31 Jan | **Polish** the Doors Room to high fidelity, with the intro and the mascot. | The Doors Room is high-fi; content warning, reduced-motion and no-strobing options all work. | `OLR01-I-1` `OLR03-I-2` |
-| **Week 4** · 31 Jan | **Playtest** round 3 and **implement** improvement #3. | 3 improvements documented; fun and tension both average 4 / 5 or higher. | `OLR02-I-1` `OLR10-I-1` |
-| **Week 5** · 7 Feb | **Wrap up** the slice, **write** my final reflection and **prepare** the jury. | Final version online, every box below ticked or explained, ready for 8 February. Also my buffer if something runs late. | `OLR02-T-3` `OLR07-I-1` |
-| Every week | **Publish** a blog post per iteration. | At least 4 process posts: one per test round plus a final reflection. | `OLR02-T-3` |
+The project starts on 4 January and this blog is due on 5 January, so when I hand it in I'm only one day in. This post is the plan. The proof comes in the process posts after it.
+
+| Deadline | Milestone | Done when… |
+|---|---|---|
+| **Week 1** · 10 Jan | **Research** every room: the UX principle it breaks, the real dark patterns behind it, and the honest version. | Each room has its own research post, starting with the Doors Room. |
+| **Week 1** · 10 Jan | **Build** a greybox of the intro and the Doors Room, and **put it online**. | A friend can play from the start to the Doors Room exit in their browser, on a phone or a laptop, without me explaining anything. |
+| **Week 1** · 10 Jan | **Write** one test script: the three questions from my board, plus "How tense did it feel?" | I use the same script in all 3 rounds, so the results can be compared. |
+| **Week 2** · 17 Jan | **Playtest** round 1 with at least 3 friends or gamers. | Scores, stuck points and reactions from at least 3 players; improvement #1 chosen and blogged. |
+| **Week 2** · 17 Jan | **Implement** improvement #1 and **greybox** the second room. | Version 2 is online; the blog post says what the test showed, what I changed, how that helps the briefing, and the result. |
+| **Week 3** · 24 Jan | **Audit** the accessibility of my own prototype against WCAG. | At least 5 issues, each with severity and a screenshot, plus a report with recommended changes. |
+| **Week 3** · 24 Jan | **Playtest** round 2, including my friend who is sensitive to motion. | Improvement #2 documented; reduced-motion and no-strobing options checked by them; colours checked with colour-blind simulation tools. |
+| **Week 4** · 31 Jan | **Polish** the Doors Room to high fidelity, with the intro and the mascot. | The Doors Room is high-fi; content warning, reduced-motion and no-strobing options all work. |
+| **Week 4** · 31 Jan | **Playtest** round 3 and **implement** improvement #3. | 3 improvements documented; fun and tension both average 4 / 5 or higher. |
+| **Week 5** · Wed 3 Feb | **Wrap up** the slice, **write** my final reflection and **prepare** the jury. | Final version online, every box below ticked or explained. |
+| 4 to 7 Feb | Buffer, nothing planned. | Only used if something runs late. The jury is on 8 February. |
+| Every week | **Publish** a blog post per iteration. | At least 4 process posts: one per test round plus a final reflection. Each has a one-line job skills check-in. |
 
 ## Criteria of success
 
@@ -122,8 +129,8 @@ The project is done when every box below is ticked.
 - [ ] Each round tested the same way: a short script and the same questions (clear? fun 1–5? tense 1–5? where did you get stuck?)
 - [ ] Playable browser prototype that works on mobile: intro cutscene, Doors Room fully, one more room in greybox
 - [ ] Test rounds with at least 3 people each, ending in a final high-fidelity pass on the Doors Room
-- [ ] 3 improvements, each documented with what the test showed, what I changed and the result
-- [ ] A blog post per iteration
+- [ ] 3 improvements, each documented with what the test showed, what I changed, how that helps the briefing, and the result
+- [ ] A blog post per iteration, each with a one-line job skills check-in
 
 #### As an accessibility specialist
 
@@ -140,15 +147,21 @@ The project is done when every box below is ticked.
 
 ## Cross-check with the learning outcomes
 
-Each outcome gets ticked off once a milestone has produced evidence for it.
+Every milestone supports at least one learning outcome, and together they cover all seven. I tick a box once the milestone has produced the proof.
 
-- [ ] **OLR01-I-1 Concept from insight.** My research into real dark patterns and known effects (like the Stroop effect) becomes the rooms and traps of the game. *Milestones: research, polish.*
-- [ ] **OLR02-T-3 Questioning my workflow.** Every iteration ends with a blog post about what worked and what didn't, including how my planning holds up. *Milestones: playtests, weekly posts.*
-- [ ] **OLR02-I-1 Justified process choices.** Every improvement is documented with what the test showed, what I changed and why. *Milestones: test script, improvements #1–3.*
-- [ ] **OLR03-I-2 Holistic perspective.** The game as a whole experience: story, mascot, motion, pacing, sound, mobile controls and accessibility together. *Milestones: build, polish.*
-- [ ] **OLR05-I-3 Inclusive & empathetic.** The accessibility audit, customisable settings, and testing with a player who is sensitive to motion. *Milestones: playtests, audit.*
-- [ ] **OLR07-I-1 Personal development plan.** The two role goals and six job skills connect to the [job I'm aiming for](/posts/02-target-job/). *This plan and entry 02.*
-- [ ] **OLR10-I-1 Resilience & growth.** When something goes wrong, I first need to notice it, usually through user testing. Then I fix it as well as I can, and if it's bigger, I run multiple iterations until it works. *Milestones: playtest rounds 2 and 3.*
+| Milestone | Learning outcome | How it proves it |
+|---|---|---|
+| **Research every room**<br>Week 1 | <span class="olr-tick"><input type="checkbox" aria-label="OLR01-I-1 done" disabled> <strong>OLR01-I-1</strong> Concept from insight</span> | My research into real dark patterns and known effects (like the Stroop effect) becomes the rooms and traps of the game. |
+| **Build the greybox**<br>Week 1 | <span class="olr-tick"><input type="checkbox" aria-label="OLR03-I-2 done" disabled> <strong>OLR03-I-2</strong> Holistic perspective</span><span class="olr-tick"><input type="checkbox" aria-label="OLR05-I-3 done" disabled> <strong>OLR05-I-3</strong> Inclusive &amp; empathetic</span> | I look at the game as a whole experience from the start: story, pacing and mobile controls together, not only one room. I design it to be readable on a phone and not rely on colour alone. Players only test that from round 1 on. |
+| **Write the test script**<br>Week 1 | <span class="olr-tick"><input type="checkbox" aria-label="OLR02-I-1 done" disabled> <strong>OLR02-I-1</strong> Justified process choices</span> | The same questions every round, so I can compare results. They check what the briefing asks for: is it clear, fun and tense, and where do players get stuck? |
+| **Playtest round 1**<br>Week 2 | <span class="olr-tick"><input type="checkbox" aria-label="OLR05-I-3 done" disabled> <strong>OLR05-I-3</strong> Inclusive &amp; empathetic</span><span class="olr-tick"><input type="checkbox" aria-label="OLR02-T-3 done" disabled> <strong>OLR02-T-3</strong> Questioning my workflow</span> | I look for anyone the game leaves out: text they can't read, colours they can't tell apart, controls that don't work on their phone. I write down what worked and what didn't. My friend who is sensitive to motion joins in round 2. |
+| **Implement improvement #1**<br>Week 2 | <span class="olr-tick"><input type="checkbox" aria-label="OLR02-I-1 done" disabled> <strong>OLR02-I-1</strong> Justified process choices</span> | Documented with what the test showed, what I changed, and how that helps the briefing and the end result. |
+| **Audit the accessibility**<br>Week 3 | <span class="olr-tick"><input type="checkbox" aria-label="OLR05-I-3 done" disabled> <strong>OLR05-I-3</strong> Inclusive &amp; empathetic</span> | At least 5 issues checked against WCAG, and customisable settings for people with different needs. |
+| **Playtest round 2**<br>Week 3 | <span class="olr-tick"><input type="checkbox" aria-label="OLR05-I-3 done" disabled> <strong>OLR05-I-3</strong> Inclusive &amp; empathetic</span><span class="olr-tick"><input type="checkbox" aria-label="OLR10-I-1 done" disabled> <strong>OLR10-I-1</strong> Resilience &amp; growth</span> | A player who is sensitive to motion tests it. When something goes wrong, I first need to notice it, usually through user testing. |
+| **Polish the Doors Room**<br>Week 4 | <span class="olr-tick"><input type="checkbox" aria-label="OLR01-I-1 done" disabled> <strong>OLR01-I-1</strong> Concept from insight</span><span class="olr-tick"><input type="checkbox" aria-label="OLR03-I-2 done" disabled> <strong>OLR03-I-2</strong> Holistic perspective</span> | The researched concept becomes one playable slice: story, mascot, motion and accessibility together. |
+| **Playtest round 3 and improvement #3**<br>Week 4 | <span class="olr-tick"><input type="checkbox" aria-label="OLR02-I-1 done" disabled> <strong>OLR02-I-1</strong> Justified process choices</span><span class="olr-tick"><input type="checkbox" aria-label="OLR10-I-1 done" disabled> <strong>OLR10-I-1</strong> Resilience &amp; growth</span> | I fix what went wrong as well as I can, and if it's bigger, I run multiple iterations until it works. For every change I explain how it helps the briefing and the end result. |
+| **Wrap up and final reflection**<br>Week 5 | <span class="olr-tick"><input type="checkbox" aria-label="OLR07-I-1 done" disabled> <strong>OLR07-I-1</strong> Personal development plan</span><span class="olr-tick"><input type="checkbox" aria-label="OLR02-T-3 done" disabled> <strong>OLR02-T-3</strong> Questioning my workflow</span> | I look back at the two role goals and six job skills on my board, and write down where I've grown and what I still need to work on. |
+| **Publish a post per iteration**<br>Every week | <span class="olr-tick"><input type="checkbox" aria-label="OLR02-T-3 done" disabled> <strong>OLR02-T-3</strong> Questioning my workflow</span><span class="olr-tick"><input type="checkbox" aria-label="OLR07-I-1 done" disabled> <strong>OLR07-I-1</strong> Personal development plan</span> | Every post says what worked and what didn't, including how my planning holds up. It also has one line about which job skill I worked on. |
 
 ## Risks and how I'll adapt
 
