@@ -43,7 +43,6 @@ const groups = [
 <Base title="Process log" description="Every entry of the process blog, filterable by type, design phase and status.">
   <section class="wrap log">
     <header class="log__head">
-      <p class="mono eyebrow">Archive / {pad2(posts.length)} entries</p>
       <h1 class="display">Process log</h1>
       <p class="lead">Everything I planned, researched, decided and learned. Filter by label, or search for a word.</p>
     </header>
@@ -74,7 +73,6 @@ const groups = [
                   disabled={o.count === 0}
                   style={o.color ? `--c:${o.color}` : undefined}
                 >
-                  {g.key === 'type' && <span class="chip__sq" aria-hidden="true" />}
                   {o.label}
                   <span class="fbtn__n">{o.count}</span>
                 </button>
@@ -249,9 +247,6 @@ const groups = [
   }
   .fbtn {
     cursor: pointer;
-    font: inherit;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
   }
   .fbtn__n {
     color: var(--text-3);
@@ -269,9 +264,6 @@ const groups = [
   .fbtn.chip--type[aria-pressed='true'] {
     background: var(--c);
     border-color: var(--c);
-  }
-  .fbtn.chip--type[aria-pressed='true'] .chip__sq {
-    background: var(--bg);
   }
   .fbtn:disabled {
     opacity: 0.35;

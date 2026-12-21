@@ -31,7 +31,5 @@ const Tag = link ? 'a' : 'span';
 ---
 
 <Tag class:list={['chip', `chip--${kind}`, kind === 'status' && `chip--${value}`]} href={link ? href : undefined} style={style}>
-  {kind === 'type' && <span class="chip__sq" aria-hidden="true" />}
-  {kind === 'status' && <span class="dot" aria-hidden="true" />}
   {label}
 </Tag>

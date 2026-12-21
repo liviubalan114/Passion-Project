@@ -16,12 +16,9 @@ const nav = [
 
 <header class="site-header">
   <div class="statusbar">
-    <div class="wrap statusbar__inner mono">
+    <div class="wrap statusbar__inner">
       <span class="rec"><span class="rec__dot" aria-hidden="true"></span>Rec</span>
-      <span>Process log / passion project</span>
-      <span class="hide-sm">Entries: {pad2(posts.length)}</span>
-      <span class="hide-sm">Last entry: {fmtDate(latest)}</span>
-      <span class="statusbar__clock" data-clock aria-hidden="true">--:--:--</span>
+      <span class="statusbar__clock num" data-clock aria-hidden="true">--:--:--</span>
     </div>
   </div>
 
@@ -29,7 +26,6 @@ const nav = [
     <a href={url()} class="brand" aria-label={`${SITE.name} — home`}>
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__name">{SITE.name}</span>
-      <span class="brand__sub mono">/ process log</span>
     </a>
 
     <nav aria-label="Main">
@@ -90,7 +86,7 @@ const nav = [
     gap: 1.6rem;
     align-items: center;
     height: 30px;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     white-space: nowrap;
     overflow: hidden;
   }

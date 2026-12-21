@@ -62,11 +62,11 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
         </div>
         <div>
           <dt class="mono">Logged</dt>
-          <dd class="mono meta__plain"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></dd>
+          <dd class="num meta__plain"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></dd>
         </div>
         <div>
           <dt class="mono">Read</dt>
-          <dd class="mono meta__plain">{readingMinutes(post.body)} min</dd>
+          <dd class="meta__plain">{readingMinutes(post.body)} min</dd>
         </div>
       </dl>
     </header>
@@ -74,9 +74,9 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
     {
       d.cover && (
         <div class="wrap">
-          <figure class="cover frame">
-            <Image src={d.cover} alt={d.coverAlt ?? ''} width={1600} loading="eager" />
-            {d.coverAlt && <figcaption class="mono">FIG.00 — {d.coverAlt}</figcaption>}
+          <figure class="cover frame" data-cover>
+            <Image src={d.cover} alt={d.coverAlt ?? ''} width={2400} loading="eager" />
+            {d.coverAlt && <figcaption class="mono">{d.coverAlt}</figcaption>}
           </figure>
         </div>
       )
@@ -134,7 +134,7 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
       {
         prev ? (
           <a href={postUrl(prev)} class="pager__a">
-            <span class="mono">← Previous / entry {pad2(prev.data.entry)}</span>
+            <span class="mono">← Previous</span>
             <span class="pager__t">{prev.data.title}</span>
           </a>
         ) : (
@@ -144,7 +144,7 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
       {
         next ? (
           <a href={postUrl(next)} class="pager__a pager__a--next">
-            <span class="mono">Next / entry {pad2(next.data.entry)} →</span>
+            <span class="mono">Next →</span>
             <span class="pager__t">{next.data.title}</span>
           </a>
         ) : (
@@ -181,7 +181,7 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
   const dlg = document.querySelector('[data-lightbox]') as HTMLDialogElement;
   const big = document.querySelector('[data-lightbox-img]') as HTMLImageElement;
   const cap = document.querySelector('[data-lightbox-cap]') as HTMLElement;
-  document.querySelectorAll<HTMLImageElement>('[data-prose] img').forEach((img) => {
+  document.querySelectorAll<HTMLImageElement>('[data-prose] img, [data-cover] img').forEach((img) => {
     img.addEventListener('click', () => {
       big.src = img.currentSrc || img.src;
       big.alt = img.alt;
@@ -238,21 +238,21 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
     border-right: 0;
   }
   .meta dt {
-    font-size: 0.6rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
   }
   .meta dd {
     margin: 0;
   }
   .meta__plain {
     color: var(--text);
-    font-size: 0.78rem;
+    font-size: 0.85rem;
   }
 
   .cover {
     margin: 3rem 0 0;
   }
   .cover :global(img) {
+    cursor: zoom-in;
     width: 100%;
     max-height: 70vh;
     object-fit: cover;
@@ -260,7 +260,6 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
   }
   .cover figcaption {
     margin-top: 0.6rem;
-    font-size: 0.64rem;
   }
 
   .post__grid {
@@ -280,7 +279,6 @@ const outcomes = OUTCOMES.filter((o) => d.outcomes.includes(o.code));
   }
   .side__label {
     margin: 0 0 1rem;
-    font-size: 0.62rem;
   }
   .toc ol {
     list-style: none;

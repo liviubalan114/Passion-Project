@@ -4,7 +4,6 @@
 #  Replace everything in [square brackets].
 # ─────────────────────────────────────────────
 title: Liviu
-eyebrow: Subject 01 — UX design student
 headline: "I design [what you design] for [who you design for]."
 photo: ./portrait.svg          # put your photo in this folder and change the file name, e.g. ./me.jpg
 photoAlt: Portrait of Liviu
@@ -12,9 +11,9 @@ facts:
   - label: Studying
     value: "[Programme, school]"
   - label: Year
-    value: "[e.g. Year 3]"
+    value: "3rd year"
   - label: Focus
-    value: "[e.g. interaction design, UX research]"
+    value: "UX, motion & storytelling"
   - label: Based in
     value: "[City, country]"
 ---

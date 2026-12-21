@@ -26,6 +26,8 @@ const posts = defineCollection({
     }),
 });
 
+const textOrList = z.union([z.string(), z.array(z.string())]).optional();
+
 /* The three sections of the home page: about, ikigai, project. */
 const home = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/home' }),
@@ -38,11 +40,15 @@ const home = defineCollection({
       photo: image().optional(),
       photoAlt: z.string().optional(),
       facts: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
-      // ikigai
-      love: z.string().optional(),
-      good: z.string().optional(),
-      needs: z.string().optional(),
-      paid: z.string().optional(),
+      // ikigai: each part can be one sentence or a list
+      love: textOrList,
+      good: textOrList,
+      needs: textOrList,
+      paid: textOrList,
+      passion: textOrList,
+      mission: textOrList,
+      profession: textOrList,
+      vocation: textOrList,
       statement: z.string().optional(),
     }),
 });

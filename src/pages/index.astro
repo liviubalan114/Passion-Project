@@ -37,7 +37,6 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <p class="mono eyebrow boot">{about.data.eyebrow}</p>
         <h1 class="display boot boot-2">{about.data.headline}<span class="cursor" aria-hidden="true"></span></h1>
         <div class="hero__body prose boot boot-3">
           <AboutText />
@@ -50,8 +49,7 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
 
       <aside class="idcard boot boot-3" aria-label="Profile">
         <div class="idcard__head mono">
-          <span>Subject ID / {about.data.title}</span>
-          <span class="rec-mini">● Live</span>
+          <span>{about.data.title}</span>
         </div>
         <div class="idcard__photo frame">
           {about.data.photo && <Image src={about.data.photo} alt={about.data.photoAlt ?? ''} width={640} />}
@@ -78,7 +76,6 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
   <section class="section" id="ikigai">
     <div class="wrap">
       <header class="sec-head">
-        <p class="mono eyebrow">{ikigai.data.eyebrow}</p>
         <h2 class="h-section">{ikigai.data.title}</h2>
         <div class="prose sec-head__text"><IkigaiText /></div>
       </header>
@@ -90,26 +87,23 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
   <section class="section" id="project">
     <div class="wrap project">
       <header class="project__head">
-        <p class="mono eyebrow">{project.data.eyebrow}</p>
         <h2 class="display project__title">{project.data.title}</h2>
         {project.data.lead && <p class="lead">{project.data.lead}</p>}
-      </header>
-      <div class="project__body">
-        <div class="prose"><ProjectText /></div>
         {
           project.data.facts && (
             <dl class="project__facts">
-              {project.data.facts.map((f, i) => (
+              {project.data.facts.map((f) => (
                 <div>
-                  <dt class="mono">
-                    {pad2(i + 1)} / {f.label}
-                  </dt>
+                  <dt class="mono">{f.label}</dt>
                   <dd>{f.value}</dd>
                 </div>
               ))}
             </dl>
           )
         }
+      </header>
+      <div class="project__body">
+        <div class="prose"><ProjectText /></div>
         {
           plan && (
             <a class="btn btn--signal" href={postUrl(plan)}>
@@ -125,7 +119,6 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
   <section class="section" id="find">
     <div class="wrap">
       <header class="sec-head">
-        <p class="mono eyebrow">Index / find it fast</p>
         <h2 class="h-section">Looking for something?</h2>
         <p class="lead">Every entry is labelled. Pick a question, or search the whole log with <kbd>/</kbd>.</p>
       </header>
@@ -135,10 +128,7 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
           quick.map((q) => (
             <li>
               <a href={q.href} style={`--c:${q.color}`}>
-                <span class="quick__code mono">
-                  <span class="chip__sq" />
-                  {q.code} · {q.label}
-                </span>
+                <span class="quick__code">{q.label}</span>
                 <span class="quick__q">{q.question}</span>
                 <span class="quick__go mono">
                   {q.count === 1 ? 'Open entry' : `${q.count} entries`} →
@@ -149,7 +139,7 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
         }
         <li>
           <a href={url('outcomes/')} style="--c:var(--ice)">
-            <span class="quick__code mono"><span class="chip__sq"></span>OLR · Learning outcomes</span>
+            <span class="quick__code">Learning outcomes</span>
             <span class="quick__q">Where is the evidence for each learning outcome?</span>
             <span class="quick__go mono">{OUTCOMES.length} outcomes →</span>
           </a>
@@ -163,10 +153,9 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
     <div class="wrap">
       <header class="sec-head sec-head--row">
         <div>
-          <p class="mono eyebrow">Log / most recent</p>
           <h2 class="h-section">Latest entries</h2>
         </div>
-        <a class="btn" href={url('posts/')}>All {pad2(published.length)} entries <span class="arrow">→</span></a>
+        <a class="btn" href={url('posts/')}>All {published.length} entries <span class="arrow">→</span></a>
       </header>
       <ul class="entries">
         {recent.map((p) => <EntryRow post={p} />)}
@@ -209,10 +198,7 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
     justify-content: space-between;
     padding: 0.7rem 0.9rem;
     border-bottom: 1px solid var(--line-2);
-    font-size: 0.62rem;
-  }
-  .rec-mini {
-    color: var(--signal);
+    font-size: 0.82rem;
   }
   .idcard__photo {
     position: relative;
@@ -280,8 +266,7 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
     border-bottom: 0;
   }
   .idcard__facts dt {
-    font-size: 0.62rem;
-    padding-top: 0.15rem;
+    padding-top: 0.1rem;
   }
   .idcard__facts dd {
     margin: 0;
@@ -317,8 +302,14 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
   .project__head .lead {
     margin-top: 1.5rem;
   }
+  .project__body {
+    padding-top: 0.6rem;
+  }
+  .project__body .btn {
+    margin-top: 2.4rem;
+  }
   .project__facts {
-    margin: 2.4rem 0;
+    margin: 2.6rem 0 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
@@ -362,9 +353,8 @@ const recent = [...published].sort((a, b) => +b.data.date - +a.data.date || b.da
     background: var(--bg-raise);
   }
   .quick__code {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 500;
     color: var(--c);
   }
   .quick__q {

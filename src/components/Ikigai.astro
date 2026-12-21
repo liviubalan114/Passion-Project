@@ -1,19 +1,35 @@
 ---
+type TextOrList = string | string[] | undefined;
 interface Props {
-  love?: string;
-  good?: string;
-  needs?: string;
-  paid?: string;
+  love?: TextOrList;
+  good?: TextOrList;
+  needs?: TextOrList;
+  paid?: TextOrList;
+  passion?: TextOrList;
+  mission?: TextOrList;
+  profession?: TextOrList;
+  vocation?: TextOrList;
   statement?: string;
 }
-const { love = '', good = '', needs = '', paid = '', statement = '' } = Astro.props;
+const p = Astro.props;
 
-const parts = [
-  { key: 'love', n: '01', title: 'What I love', text: love },
-  { key: 'good', n: '02', title: 'What I’m good at', text: good },
-  { key: 'needs', n: '03', title: 'What the world needs', text: needs },
-  { key: 'paid', n: '04', title: 'What I can be paid for', text: paid },
+/* which circles light up for each part */
+const circles = [
+  { key: 'love', n: '01', title: 'What I love', text: p.love, lights: ['love'] },
+  { key: 'good', n: '02', title: 'What I’m good at', text: p.good, lights: ['good'] },
+  { key: 'needs', n: '03', title: 'What the world needs', text: p.needs, lights: ['needs'] },
+  { key: 'paid', n: '04', title: 'What I can be paid for', text: p.paid, lights: ['paid'] },
 ];
+const overlaps = [
+  { key: 'passion', n: 'Love + good at', title: 'Passion', text: p.passion, lights: ['love', 'good'] },
+  { key: 'mission', n: 'Love + world needs', title: 'Mission', text: p.mission, lights: ['love', 'needs'] },
+  { key: 'profession', n: 'Good at + paid for', title: 'Profession', text: p.profession, lights: ['good', 'paid'] },
+  { key: 'vocation', n: 'World needs + paid for', title: 'Vocation', text: p.vocation, lights: ['needs', 'paid'] },
+].filter((o) => o.text && o.text.length);
+
+const asList = (t: TextOrList) => (Array.isArray(t) ? t : t ? [t] : []);
+/* short words become a compact tag row; sentences become a list */
+const isShort = (t: TextOrList) => asList(t).every((s) => s.split(/\s+/).length <= 4);
 ---
 
 <div class="ik" data-ik>
@@ -26,13 +42,11 @@ const parts = [
         </radialGradient>
       </defs>
 
-      <!-- outer scanning ring -->
       <g class="ik__ring">
         <circle cx="200" cy="200" r="192" fill="none" stroke="#323840" stroke-dasharray="2 6"></circle>
         <path d="M200 8 A192 192 0 0 1 392 200" fill="none" stroke="#bfe3ec" stroke-opacity=".5" stroke-width="1"></path>
       </g>
 
-      <!-- crosshair -->
       <line x1="200" y1="20" x2="200" y2="380" stroke="#22262c"></line>
       <line x1="20" y1="200" x2="380" y2="200" stroke="#22262c"></line>
 
@@ -42,40 +56,82 @@ const parts = [
       <circle class="ik__c" data-c="paid" cx="200" cy="262" r="100"></circle>
 
       <g class="ik__labels">
-        <text x="200" y="74" data-l="love">LOVE</text>
-        <text x="72" y="203" data-l="good">GOOD AT</text>
-        <text x="328" y="203" data-l="needs">WORLD NEEDS</text>
-        <text x="200" y="334" data-l="paid">PAID FOR</text>
-        <text x="150" y="152" class="ik__sub">passion</text>
-        <text x="250" y="152" class="ik__sub">mission</text>
-        <text x="150" y="254" class="ik__sub">profession</text>
-        <text x="250" y="254" class="ik__sub">vocation</text>
+        <text x="200" y="74" data-l="love">Love</text>
+        <text x="72" y="203" data-l="good">Good at</text>
+        <text x="328" y="203" data-l="needs">World needs</text>
+        <text x="200" y="334" data-l="paid">Paid for</text>
+        <text x="150" y="152" class="ik__sub" data-l="passion">passion</text>
+        <text x="250" y="152" class="ik__sub" data-l="mission">mission</text>
+        <text x="150" y="254" class="ik__sub" data-l="profession">profession</text>
+        <text x="250" y="254" class="ik__sub" data-l="vocation">vocation</text>
       </g>
 
       <circle cx="200" cy="200" r="34" fill="url(#ikglow)"></circle>
       <circle class="ik__core" cx="200" cy="200" r="4.5" fill="#ff3b3b"></circle>
-      <text x="200" y="222" class="ik__center">IKIGAI</text>
+      <text x="200" y="222" class="ik__center" data-l="center">Ikigai</text>
     </svg>
   </figure>
 
   <div class="ik__side">
+    <p class="ik__group">The four circles</p>
     <ol class="ik__cards">
       {
-        parts.map((p) => (
-          <li class="ik__card" data-k={p.key} tabindex="0">
-            <span class="mono">
-              {p.n} / {p.title}
-            </span>
-            <p>{p.text}</p>
+        circles.map((c) => (
+          <li class="ik__card" data-k={c.key} data-lights={c.lights.join(' ')} tabindex="0">
+            <span class="ik__title">{c.title}</span>
+            {isShort(c.text) ? (
+              <ul class="ik__tags">
+                {asList(c.text).map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+            ) : (
+              <ul class="ik__list">
+                {asList(c.text).map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+            )}
           </li>
         ))
       }
     </ol>
+
     {
-      statement && (
-        <div class="ik__statement">
-          <span class="mono">Center / my ikigai</span>
-          <p>{statement}</p>
+      overlaps.length > 0 && (
+        <>
+          <p class="ik__group">Where they overlap</p>
+          <ol class="ik__cards ik__cards--overlap">
+            {overlaps.map((c) => (
+              <li class="ik__card" data-k={c.key} data-lights={c.lights.join(' ')} tabindex="0">
+                <span class="ik__title">
+                  {c.title} <span class="ik__hint">{c.n}</span>
+                </span>
+                {isShort(c.text) ? (
+                  <ul class="ik__tags">
+                    {asList(c.text).map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul class="ik__list">
+                    {asList(c.text).map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )
+    }
+
+    {
+      p.statement && (
+        <div class="ik__statement" data-k="center" data-lights="love good needs paid" tabindex="0">
+          <span class="ik__title">My ikigai</span>
+          <p>{p.statement}</p>
         </div>
       )
     }
@@ -84,14 +140,23 @@ const parts = [
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-ik]').forEach((root) => {
-    const set = (k: string | null) => {
-      root.querySelectorAll<SVGElement>('[data-c]').forEach((c) => c.classList.toggle('on', c.dataset.c === k));
-      root.querySelectorAll<SVGElement>('[data-l]').forEach((c) => c.classList.toggle('on', c.dataset.l === k));
-      root.querySelectorAll<HTMLElement>('[data-k]').forEach((c) => c.classList.toggle('on', c.dataset.k === k));
+    const set = (el: HTMLElement | null) => {
+      const lights = el?.dataset.lights?.split(' ') ?? [];
+      const key = el?.dataset.k ?? null;
+      root.querySelectorAll<SVGElement>('[data-c]').forEach((c) => c.classList.toggle('on', lights.includes(c.dataset.c!)));
+      root.querySelectorAll<SVGElement>('[data-l]').forEach((c) => c.classList.toggle('on', c.dataset.l === key));
+      root.querySelectorAll<HTMLElement>('[data-k]').forEach((c) => c.classList.toggle('on', c === el));
+      root.classList.toggle('hovering', !!el);
     };
+    // hovering a circle in the diagram highlights its card
+    root.querySelectorAll<SVGElement>('[data-c]').forEach((circle) => {
+      const card = root.querySelector<HTMLElement>(`.ik__card[data-k="${circle.dataset.c}"]`);
+      circle.addEventListener('mouseenter', () => set(card));
+      circle.addEventListener('mouseleave', () => set(null));
+    });
     root.querySelectorAll<HTMLElement>('[data-k]').forEach((card) => {
-      card.addEventListener('mouseenter', () => set(card.dataset.k!));
-      card.addEventListener('focus', () => set(card.dataset.k!));
+      card.addEventListener('mouseenter', () => set(card));
+      card.addEventListener('focus', () => set(card));
       card.addEventListener('mouseleave', () => set(null));
       card.addEventListener('blur', () => set(null));
     });
@@ -101,47 +166,67 @@ const parts = [
 <style>
   .ik {
     display: grid;
-    grid-template-columns: minmax(280px, 460px) 1fr;
+    grid-template-columns: minmax(280px, 440px) 1fr;
     gap: clamp(2rem, 5vw, 5rem);
-    align-items: center;
+    align-items: start;
   }
   .ik__diagram {
     margin: 0;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
   }
   .ik__c {
     fill: rgba(191, 227, 236, 0.025);
     stroke: #4a5059;
     stroke-width: 1;
-    transition: stroke 0.3s, fill 0.3s;
+    cursor: pointer;
+    transition: stroke 0.25s, fill 0.25s, opacity 0.25s;
   }
-  .ik__c.on {
-    stroke: #ebe8e3;
-    fill: rgba(191, 227, 236, 0.08);
+  .hovering .ik__c {
+    opacity: 0.35;
+  }
+  .hovering .ik__c.on {
+    opacity: 1;
+    stroke: #ff3b3b;
+    stroke-width: 1.5;
+    fill: rgba(255, 59, 59, 0.13);
   }
   .ik__labels text {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
     fill: #a9adb5;
     text-anchor: middle;
-    transition: fill 0.3s;
+    pointer-events: none;
+    transition: fill 0.25s, opacity 0.25s;
   }
-  .ik__labels text.on {
-    fill: #ff3b3b;
+  .hovering .ik__labels text {
+    opacity: 0.4;
+  }
+  .hovering .ik__labels text.on {
+    opacity: 1;
   }
   .ik__labels .ik__sub {
-    font-size: 8.5px;
-    letter-spacing: 0.08em;
+    font-size: 10px;
+    font-weight: 400;
     fill: #80858e;
     font-style: italic;
     font-family: var(--font-sans);
   }
+  .ik__labels text.on {
+    fill: #ff3b3b;
+  }
   .ik__center {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.24em;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
     fill: #ebe8e3;
     text-anchor: middle;
+    pointer-events: none;
+    transition: fill 0.25s;
+  }
+  .ik__center.on {
+    fill: #ff3b3b;
   }
   .ik__ring {
     transform-origin: 200px 200px;
@@ -156,38 +241,112 @@ const parts = [
     }
   }
 
+  .ik__group {
+    margin: 0 0 0.8rem;
+    font-size: 0.85rem;
+    color: var(--text-3);
+  }
+  .ik__title {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: color 0.25s;
+  }
+  .ik__hint {
+    margin-left: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--text-3);
+  }
+  .ik__group:not(:first-child) {
+    margin-top: 2rem;
+  }
   .ik__cards {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 1px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
   }
   .ik__card {
-    padding: 1.3rem 1.3rem 1.5rem;
+    position: relative;
+    padding: 1.2rem 1.3rem 1.4rem;
     background: var(--bg);
-    transition: background 0.25s;
-    outline-offset: -2px;
+    outline: 1px solid var(--line);
+    outline-offset: 0;
+    cursor: default;
+    transition: background 0.25s, opacity 0.25s, box-shadow 0.25s;
+  }
+  .hovering .ik__card,
+  .hovering .ik__statement {
+    opacity: 0.35;
+  }
+  .hovering .ik__card.on,
+  .hovering .ik__statement.on {
+    opacity: 1;
+  }
+  .ik__card:focus-visible {
+    outline: 2px solid var(--ice);
   }
   .ik__card.on {
-    background: var(--bg-raise);
+    z-index: 1;
+    background: var(--panel);
+    box-shadow: inset 3px 0 0 var(--signal), 0 0 0 1px rgba(255, 59, 59, 0.55), 0 12px 40px -12px rgba(255, 59, 59, 0.35);
   }
-  .ik__card.on .mono {
+  .ik__card.on .ik__title,
+  .ik__statement.on .ik__title {
     color: var(--signal);
   }
-  .ik__card p {
-    margin: 0.7rem 0 0;
-    color: var(--text);
-    font-size: 1rem;
-    line-height: 1.55;
+  .ik__cards--overlap .ik__card {
+    background: var(--bg-raise);
   }
+  .ik__cards--overlap .ik__card.on {
+    background: var(--panel);
+  }
+
+  .ik__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  .ik__tags li:not(:last-child)::after {
+    content: '·';
+    margin: 0 0.5rem;
+    color: var(--text-3);
+  }
+  .ik__list {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .ik__list li {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+  .ik__list li + li {
+    margin-top: 0.45rem;
+  }
+  .ik__list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--text-3);
+  }
+
   .ik__statement {
-    margin-top: 1.6rem;
+    margin-top: 2rem;
     padding-left: 1.2rem;
     border-left: 1px solid var(--signal);
+    outline-offset: 4px;
   }
   .ik__statement p {
     margin: 0.5rem 0 0;
@@ -201,12 +360,13 @@ const parts = [
       grid-template-columns: 1fr;
     }
     .ik__diagram {
-      max-width: 420px;
+      position: static;
+      max-width: 400px;
       margin-inline: auto;
       width: 100%;
     }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 560px) {
     .ik__cards {
       grid-template-columns: 1fr;
     }

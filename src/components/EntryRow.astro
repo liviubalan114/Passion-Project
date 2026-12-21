@@ -25,9 +25,9 @@ const search = [d.title, d.summary, TYPES[d.type].label, ...d.phases.map((p) => 
   data-search={search}
 >
   <a class="entry__hit" href={postUrl(post)} aria-label={`Entry ${pad2(d.entry)}: ${d.title}`}></a>
-  <div class="entry__n mono" aria-hidden="true">{pad2(d.entry)}</div>
+  <div class="entry__n num" aria-hidden="true">{pad2(d.entry)}</div>
   <div class="entry__main">
-    <div class="entry__meta mono">
+    <div class="entry__meta num">
       <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
       {d.draft && <span class="entry__draft">Draft — only visible locally</span>}
     </div>
@@ -40,7 +40,7 @@ const search = [d.title, d.summary, TYPES[d.type].label, ...d.phases.map((p) => 
     </ul>
   </div>
   <div class="entry__thumb" aria-hidden="true">
-    {d.cover ? <Image src={d.cover} alt="" width={360} /> : <span class="entry__nothumb mono">No visual</span>}
+    {d.cover ? <Image src={d.cover} alt="" width={360} /> : <span class="entry__nothumb mono">No image</span>}
   </div>
 </li>
 
